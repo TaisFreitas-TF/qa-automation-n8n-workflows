@@ -1,0 +1,371 @@
+{
+  "name": "Processo Seletivo RH",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 20,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        32
+      ],
+      "id": "a062a951-ee6f-4c94-bfc4-0878be628ee5",
+      "name": "Dispara no dia 20/01/2026 às 9:00 am"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1dOHKcUz4g4hDw7R0QJcxIhF4P25UumTcSfI0sEzLrio/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidatos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dOHKcUz4g4hDw7R0QJcxIhF4P25UumTcSfI0sEzLrio/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -416,
+        32
+      ],
+      "id": "5a68e885-3f5b-4d1d-bcab-dd024599390d",
+      "name": "Get Candidatos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2zvzjIyRbSs4RxDQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d8f6e170-e3d4-4888-9e03-9e605949e897",
+              "leftValue": "={{ $json['Anos de Experiências'] }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "1e56849d-d89a-4b60-8301-d91cb0e53808",
+              "leftValue": "={{ $json['Grau de Escolaridade'] }}",
+              "rightValue": "Superior",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        32
+      ],
+      "id": "ee73ad0e-749f-42fe-bd88-1cc2f89f6a08",
+      "name": "Valida Candidatos"
+    },
+    {
+      "parameters": {
+        "fromEmail": "taisfreitas.tm@gmail.com",
+        "toEmail": "={{ $json['E-mail:'] }} ",
+        "subject": "Processo Seletivo",
+        "emailFormat": "text",
+        "text": "=Olá  {{ $json['Nome:'] }}, temos o prazer de informar que você foi aprovado(a) para a próxima etapa do nosso processo seletivo. Parabéns pelo seu desempenho até aqui!\nEm breve, entraremos em contato com mais detalhes sobre a próxima fase.\n\nAtenciosamente,\nEquipe de Recrutamento - TM Sistemas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        -192
+      ],
+      "id": "c8666825-8819-4ce9-8818-1c35b0ff7f30",
+      "name": "Envia email para Aprovados",
+      "webhookId": "b8b26ed3-8388-435b-b903-ec088ff9e1de",
+      "credentials": {
+        "smtp": {
+          "id": "Spzthnke25hqb7Bc",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Aprovados no\nProcesso Seletivo",
+        "height": 368,
+        "width": 848,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "00f921c0-bf3b-43f6-8373-da4df2d01cd1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Não Aprovados no Processo Seletivo",
+        "height": 224,
+        "width": 672
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -144,
+        176
+      ],
+      "typeVersion": 1,
+      "id": "3e4cad3e-30bd-464b-adc6-ed0ed30df406",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "allFieldsExcept",
+        "fieldsToExclude": "row_number",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        240
+      ],
+      "id": "9049601c-c9b9-4820-837d-42352cda2801",
+      "name": "Gera array de Candidatos"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "allFieldsExcept",
+        "fieldsToExclude": "row_number",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -32
+      ],
+      "id": "75c44036-a622-4c35-baa7-0fe6369913c7",
+      "name": "Gera array de Candidatos1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\n\nconst dados = item.json.data;\n\nlet html = '<h2>Lista de Candidatos NÃO APROVADOS Para a Vaga de Desenvolvedor(a) Web</h2>';\n\ndados.forEach((linha, index) => {\n  html += `<p><strong>Canditado ${index + 1}</strong><br>`;\n  for (const campo in linha) {\n    html += `<strong>${campo}</strong> ${linha[campo]}<br>`;\n  }\n  html += '</p><hr>';\n});\n\nreturn [\n  {\n    json: {\n      corpoEmail: html\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        256
+      ],
+      "id": "9bee0f62-6c90-4fb2-92f8-ab0b855b0073",
+      "name": "Unir tudo em um único texto"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\n\nconst dados = item.json.data;\n\nlet html = '<h2>Lista de Candidatos APROVADOS Para a Vaga de Desenvolvedor(a) Web</h2>';\n\ndados.forEach((linha, index) => {\n  html += `<p><strong>Canditado ${index + 1}</strong><br>`;\n  for (const campo in linha) {\n    html += `<strong>${campo}</strong> ${linha[campo]}<br>`;\n  }\n  html += '</p><hr>';\n});\n\nreturn [\n  {\n    json: {\n      corpoEmail: html\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -32
+      ],
+      "id": "343d3556-2f31-420c-897c-1b15e34e7046",
+      "name": "Unir tudo em um único texto1"
+    },
+    {
+      "parameters": {
+        "fromEmail": "taisfreitas.tm@gmail.com",
+        "toEmail": "taisfreitas.tm@gmail.com",
+        "subject": "APROVADOS no Processo Seletivo",
+        "html": "={{$json.corpoEmail}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        400,
+        -32
+      ],
+      "id": "a8fafbe9-39b4-422e-921d-dd82649683fd",
+      "name": "Envia email RH com APROVADOS",
+      "webhookId": "0854bba9-e51f-4f7e-987c-75ba6957b7d3",
+      "credentials": {
+        "smtp": {
+          "id": "Spzthnke25hqb7Bc",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "taisfreitas.tm@gmail.com",
+        "toEmail": "taisfreitas.tm@gmail.com",
+        "subject": "NÃO APROVADOS no Processo Seletivo",
+        "emailFormat": "=html",
+        "html": "={{$json.corpoEmail}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        336,
+        240
+      ],
+      "id": "deb614dd-b9d9-43ce-a9b5-099a7e8944cb",
+      "name": "Envia e-mail RH com NÃO APROVADOS",
+      "webhookId": "079113ee-afaf-44bd-a96e-36ff366b6da6",
+      "credentials": {
+        "smtp": {
+          "id": "Spzthnke25hqb7Bc",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Dispara no dia 20/01/2026 às 9:00 am": {
+      "main": [
+        [
+          {
+            "node": "Get Candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Candidatos": {
+      "main": [
+        [
+          {
+            "node": "Valida Candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valida Candidatos": {
+      "main": [
+        [
+          {
+            "node": "Envia email para Aprovados",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gera array de Candidatos1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gera array de Candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia email para Aprovados": {
+      "main": [
+        []
+      ]
+    },
+    "Gera array de Candidatos": {
+      "main": [
+        [
+          {
+            "node": "Unir tudo em um único texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gera array de Candidatos1": {
+      "main": [
+        [
+          {
+            "node": "Unir tudo em um único texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir tudo em um único texto": {
+      "main": [
+        [
+          {
+            "node": "Envia e-mail RH com NÃO APROVADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir tudo em um único texto1": {
+      "main": [
+        [
+          {
+            "node": "Envia email RH com APROVADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "f15fea59-d5af-4875-a835-9313301a9721",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b93f7ffd34439190b1d51be3ef6c5f2c99f09dfd31de1017934a57e662dcc578"
+  },
+  "id": "pIonKPC5xDNQqezP1OGmh",
+  "tags": []
+}
